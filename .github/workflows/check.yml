@@ -1,0 +1,38 @@
+# main에 merge한 변경은 다음 수동 Sync 때 운영에 들어간다(docs/adr/0001). 이 검사가 그 전의 관문이고,
+# main 브랜치 보호가 이 job(check)의 통과를 요구한다.
+name: check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install tools
+        run: python -m pip install "pytest>=8.3,<9" "pyyaml>=6,<7" "ruff>=0.9,<1"
+      - name: Lint
+        run: ruff check .
+      - name: Format check
+        run: ruff format --check .
+      # 원본을 grafana.com에서 받아 sha256을 확인한다. 받지 못하면 실패한다(통과로 넘기지 않는다).
+      - name: Dashboards match the builder
+        run: python scripts/build_dashboards.py --check
+      - name: Dashboard checks
+        run: python scripts/check_dashboards.py
+      - name: Alert rules (promtool via docker)
+        run: python scripts/check_rules.py
+      - name: Deploy bundle render
+        run: python scripts/check_deploy.py
+      - name: Tests
+        run: python -m pytest

@@ -1,0 +1,6 @@
+# 원본 대시보드는 라이선스를 확인하지 않아 재배포하지 않는다. scripts/build_dashboards.py가 받아 해시를 확인한다.
+dashboards/upstream/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.venv/

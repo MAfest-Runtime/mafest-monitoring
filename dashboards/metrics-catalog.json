@@ -1,0 +1,489 @@
+{
+  "_doc": "대시보드 PromQL 이 쓸 수 있는 지표와 근거. status: supported(근거 코드/원본 확인), verify(소스·원본에는 있으나 실제 표본은 배포 후 확인). 목록에 없는 이름은 검사기가 거부한다.",
+  "sources": {
+    "vllm": "vLLM v0.29.0 vllm/v1/metrics/loggers.py (counter 는 prometheus_client 가 _total 을 붙인다). 라벨: model_name, engine",
+    "dcgm": "docs vllm-observability-experiment-plan 의 후보 목록(DCGM_FI_DEV_*) — 실제 /metrics 표본은 배포 후 확인",
+    "cnpg": "CloudNativePG 대시보드 20417 revision 4 가 사용하는 지표(instance manager exporter)",
+    "kube": "kube-prometheus-stack(kube-state-metrics, cAdvisor, kubelet) 기본 지표",
+    "mafest": "mafest origin/main 28a4725 src/mafest/common/metrics.py (닫힌 라벨 집합)",
+    "vllm-bench": "측정 환경의 vLLM v0.29.0 지표. 플랫폼의 측정용 PodMonitor가 수집할 때 이름을 vllm:* 에서 bench_vllm:* 으로 바꾼다. spec_decode 지표는 vllm/v1/spec_decode/metrics.py, 나머지는 vllm/v1/metrics/loggers.py"
+  },
+  "metrics": {
+    "up": {
+      "source": "prometheus",
+      "status": "supported"
+    },
+    "vllm:num_requests_running": {
+      "source": "vllm",
+      "status": "verify"
+    },
+    "vllm:num_requests_waiting": {
+      "source": "vllm",
+      "status": "verify"
+    },
+    "vllm:num_requests_waiting_by_reason": {
+      "source": "vllm",
+      "status": "verify",
+      "note": "사유 라벨 이름(reason)은 소스 문구 기준"
+    },
+    "vllm:kv_cache_usage_perc": {
+      "source": "vllm",
+      "status": "verify"
+    },
+    "vllm:num_preemptions_total": {
+      "source": "vllm",
+      "status": "verify"
+    },
+    "vllm:prompt_tokens_total": {
+      "source": "vllm",
+      "status": "verify"
+    },
+    "vllm:generation_tokens_total": {
+      "source": "vllm",
+      "status": "verify"
+    },
+    "vllm:prefix_cache_queries_total": {
+      "source": "vllm",
+      "status": "verify"
+    },
+    "vllm:prefix_cache_hits_total": {
+      "source": "vllm",
+      "status": "verify"
+    },
+    "vllm:request_success_total": {
+      "source": "vllm",
+      "status": "verify",
+      "note": "finished_reason 라벨. 정상 답변 성공이 아니라 종료 사유별 종료 수"
+    },
+    "vllm:e2e_request_latency_seconds_bucket": {
+      "source": "vllm",
+      "status": "verify"
+    },
+    "vllm:e2e_request_latency_seconds_sum": {
+      "source": "vllm",
+      "status": "verify"
+    },
+    "vllm:e2e_request_latency_seconds_count": {
+      "source": "vllm",
+      "status": "verify"
+    },
+    "vllm:time_to_first_token_seconds_bucket": {
+      "source": "vllm",
+      "status": "verify"
+    },
+    "vllm:time_to_first_token_seconds_sum": {
+      "source": "vllm",
+      "status": "verify"
+    },
+    "vllm:time_to_first_token_seconds_count": {
+      "source": "vllm",
+      "status": "verify"
+    },
+    "vllm:request_time_per_output_token_seconds_bucket": {
+      "source": "vllm",
+      "status": "verify"
+    },
+    "vllm:request_time_per_output_token_seconds_sum": {
+      "source": "vllm",
+      "status": "verify"
+    },
+    "vllm:request_time_per_output_token_seconds_count": {
+      "source": "vllm",
+      "status": "verify"
+    },
+    "vllm:inter_token_latency_seconds_bucket": {
+      "source": "vllm",
+      "status": "verify"
+    },
+    "vllm:inter_token_latency_seconds_sum": {
+      "source": "vllm",
+      "status": "verify"
+    },
+    "vllm:inter_token_latency_seconds_count": {
+      "source": "vllm",
+      "status": "verify"
+    },
+    "vllm:request_queue_time_seconds_bucket": {
+      "source": "vllm",
+      "status": "verify"
+    },
+    "vllm:request_queue_time_seconds_sum": {
+      "source": "vllm",
+      "status": "verify"
+    },
+    "vllm:request_queue_time_seconds_count": {
+      "source": "vllm",
+      "status": "verify"
+    },
+    "vllm:request_prefill_time_seconds_bucket": {
+      "source": "vllm",
+      "status": "verify"
+    },
+    "vllm:request_prefill_time_seconds_sum": {
+      "source": "vllm",
+      "status": "verify"
+    },
+    "vllm:request_prefill_time_seconds_count": {
+      "source": "vllm",
+      "status": "verify"
+    },
+    "vllm:request_prompt_tokens_bucket": {
+      "source": "vllm",
+      "status": "verify"
+    },
+    "vllm:request_generation_tokens_bucket": {
+      "source": "vllm",
+      "status": "verify"
+    },
+    "DCGM_FI_DEV_GPU_UTIL": {
+      "source": "dcgm",
+      "status": "verify",
+      "unit": "percent(0-100)"
+    },
+    "DCGM_FI_DEV_FB_USED": {
+      "source": "dcgm",
+      "status": "verify",
+      "unit": "MiB"
+    },
+    "DCGM_FI_DEV_FB_FREE": {
+      "source": "dcgm",
+      "status": "verify",
+      "unit": "MiB"
+    },
+    "DCGM_FI_DEV_GPU_TEMP": {
+      "source": "dcgm",
+      "status": "verify",
+      "unit": "celsius"
+    },
+    "DCGM_FI_DEV_POWER_USAGE": {
+      "source": "dcgm",
+      "status": "verify",
+      "unit": "watt"
+    },
+    "DCGM_FI_DEV_SM_CLOCK": {
+      "source": "dcgm",
+      "status": "verify",
+      "unit": "MHz"
+    },
+    "cnpg_collector_up": {
+      "source": "cnpg",
+      "status": "verify"
+    },
+    "cnpg_collector_collection_duration_seconds": {
+      "source": "cnpg",
+      "status": "verify"
+    },
+    "cnpg_collector_last_collection_error": {
+      "source": "cnpg",
+      "status": "verify"
+    },
+    "cnpg_collector_pg_wal": {
+      "source": "cnpg",
+      "status": "verify"
+    },
+    "cnpg_collector_postgres_version": {
+      "source": "cnpg",
+      "status": "verify"
+    },
+    "cnpg_backends_total": {
+      "source": "cnpg",
+      "status": "verify"
+    },
+    "cnpg_backends_waiting_total": {
+      "source": "cnpg",
+      "status": "verify"
+    },
+    "cnpg_backends_max_tx_duration_seconds": {
+      "source": "cnpg",
+      "status": "verify"
+    },
+    "cnpg_pg_database_size_bytes": {
+      "source": "cnpg",
+      "status": "verify"
+    },
+    "cnpg_pg_database_xid_age": {
+      "source": "cnpg",
+      "status": "verify"
+    },
+    "cnpg_pg_postmaster_start_time": {
+      "source": "cnpg",
+      "status": "verify"
+    },
+    "cnpg_pg_replication_in_recovery": {
+      "source": "cnpg",
+      "status": "verify",
+      "note": "Primary=0, Replica=1. 같은 Primary 의 재시작은 승격이 아니다"
+    },
+    "cnpg_pg_replication_is_wal_receiver_up": {
+      "source": "cnpg",
+      "status": "verify"
+    },
+    "cnpg_pg_replication_lag": {
+      "source": "cnpg",
+      "status": "verify",
+      "note": "마지막 재생 이후 경과 시간. 유휴 DB 에서는 실제 복제 지연이 아닐 수 있다"
+    },
+    "cnpg_pg_replication_streaming_replicas": {
+      "source": "cnpg",
+      "status": "verify"
+    },
+    "cnpg_pg_settings_setting": {
+      "source": "cnpg",
+      "status": "verify"
+    },
+    "cnpg_pg_stat_database_blks_hit": {
+      "source": "cnpg",
+      "status": "verify"
+    },
+    "cnpg_pg_stat_database_blks_read": {
+      "source": "cnpg",
+      "status": "verify"
+    },
+    "cnpg_pg_stat_database_deadlocks": {
+      "source": "cnpg",
+      "status": "verify"
+    },
+    "cnpg_pg_stat_database_temp_bytes": {
+      "source": "cnpg",
+      "status": "verify"
+    },
+    "cnpg_pg_stat_database_tup_deleted": {
+      "source": "cnpg",
+      "status": "verify"
+    },
+    "cnpg_pg_stat_database_tup_fetched": {
+      "source": "cnpg",
+      "status": "verify"
+    },
+    "cnpg_pg_stat_database_tup_inserted": {
+      "source": "cnpg",
+      "status": "verify"
+    },
+    "cnpg_pg_stat_database_tup_returned": {
+      "source": "cnpg",
+      "status": "verify"
+    },
+    "cnpg_pg_stat_database_tup_updated": {
+      "source": "cnpg",
+      "status": "verify"
+    },
+    "cnpg_pg_stat_database_xact_commit": {
+      "source": "cnpg",
+      "status": "verify"
+    },
+    "cnpg_pg_stat_database_xact_rollback": {
+      "source": "cnpg",
+      "status": "verify"
+    },
+    "cnpg_pg_stat_replication_flush_lag_seconds": {
+      "source": "cnpg",
+      "status": "verify"
+    },
+    "cnpg_pg_stat_replication_replay_lag_seconds": {
+      "source": "cnpg",
+      "status": "verify"
+    },
+    "cnpg_pg_stat_replication_write_lag_seconds": {
+      "source": "cnpg",
+      "status": "verify"
+    },
+    "kube_pod_info": {
+      "source": "kube",
+      "status": "supported"
+    },
+    "kube_pod_status_ready": {
+      "source": "kube",
+      "status": "supported"
+    },
+    "kube_pod_container_status_ready": {
+      "source": "kube",
+      "status": "supported"
+    },
+    "kube_pod_container_status_restarts_total": {
+      "source": "kube",
+      "status": "supported"
+    },
+    "kube_pod_container_resource_requests": {
+      "source": "kube",
+      "status": "supported"
+    },
+    "kube_pod_spec_volumes_persistentvolumeclaims_info": {
+      "source": "kube",
+      "status": "supported"
+    },
+    "kube_node_labels": {
+      "source": "kube",
+      "status": "supported"
+    },
+    "container_cpu_usage_seconds_total": {
+      "source": "kube",
+      "status": "supported"
+    },
+    "container_memory_working_set_bytes": {
+      "source": "kube",
+      "status": "supported"
+    },
+    "kubelet_volume_stats_available_bytes": {
+      "source": "kube",
+      "status": "supported"
+    },
+    "kubelet_volume_stats_capacity_bytes": {
+      "source": "kube",
+      "status": "supported"
+    },
+    "kubelet_volume_stats_inodes": {
+      "source": "kube",
+      "status": "supported"
+    },
+    "kubelet_volume_stats_inodes_used": {
+      "source": "kube",
+      "status": "supported"
+    },
+    "kubelet_volume_stats_used_bytes": {
+      "source": "kube",
+      "status": "supported"
+    },
+    "node_namespace_pod_container:container_cpu_usage_seconds_total:sum_irate": {
+      "source": "kube",
+      "status": "verify",
+      "note": "kube-prometheus-stack recording rule. defaultRules 설정에 따라 없을 수 있다"
+    },
+    "mafest_http_requests_total": {
+      "source": "mafest",
+      "status": "supported"
+    },
+    "mafest_http_request_duration_seconds_bucket": {
+      "source": "mafest",
+      "status": "supported",
+      "note": "SSE(search_stream)는 스트림 종료까지"
+    },
+    "mafest_answer_outcome_total": {
+      "source": "mafest",
+      "status": "supported",
+      "note": "/answer 경로에서만 기록. /v1/search 는 미지원"
+    },
+    "mafest_answer_stage_failures_total": {
+      "source": "mafest",
+      "status": "supported"
+    },
+    "mafest_db_pool_borrow_wait_seconds_bucket": {
+      "source": "mafest",
+      "status": "supported"
+    },
+    "mafest_db_pool_borrow_timeouts_total": {
+      "source": "mafest",
+      "status": "supported"
+    },
+    "mafest_db_pool_discards_total": {
+      "source": "mafest",
+      "status": "supported"
+    },
+    "mafest_db_retries_total": {
+      "source": "mafest",
+      "status": "supported"
+    },
+    "mafest_dependency_up": {
+      "source": "mafest",
+      "status": "supported",
+      "note": "요청 처리로 갱신되는 마지막 관측값"
+    },
+    "mafest_llm_calls_total": {
+      "source": "mafest",
+      "status": "supported"
+    },
+    "mafest_search_queue_length": {
+      "source": "mafest",
+      "status": "supported",
+      "note": "API 작업 스레드 대기열. vLLM 엔진 대기열과 다르다"
+    },
+    "mafest_search_queue_wait_seconds_bucket": {
+      "source": "mafest",
+      "status": "supported"
+    },
+    "mafest_search_queue_timeouts_total": {
+      "source": "mafest",
+      "status": "supported",
+      "note": "대기 취소 + 비스트림 실행 중 시한 초과 포함"
+    },
+    "mafest_llm_rejected_items_total": {
+      "source": "mafest",
+      "status": "supported",
+      "note": "요청 실패율·오답률이 아니다"
+    },
+    "mafest_llm_fallbacks_total": {
+      "source": "mafest",
+      "status": "supported",
+      "note": "summary·suggest 만"
+    },
+    "mafest_domain_runner_failures_total": {
+      "source": "mafest",
+      "status": "supported"
+    },
+    "mafest_readiness_checks_total": {
+      "source": "mafest",
+      "status": "supported"
+    },
+    "bench_vllm:generation_tokens_total": {
+      "source": "vllm-bench",
+      "status": "verify"
+    },
+    "bench_vllm:kv_cache_usage_perc": {
+      "source": "vllm-bench",
+      "status": "verify"
+    },
+    "bench_vllm:num_preemptions_total": {
+      "source": "vllm-bench",
+      "status": "verify"
+    },
+    "bench_vllm:num_requests_running": {
+      "source": "vllm-bench",
+      "status": "verify"
+    },
+    "bench_vllm:num_requests_waiting": {
+      "source": "vllm-bench",
+      "status": "verify"
+    },
+    "bench_vllm:prefix_cache_hits_total": {
+      "source": "vllm-bench",
+      "status": "verify"
+    },
+    "bench_vllm:prefix_cache_queries_total": {
+      "source": "vllm-bench",
+      "status": "verify"
+    },
+    "bench_vllm:prompt_tokens_total": {
+      "source": "vllm-bench",
+      "status": "verify"
+    },
+    "bench_vllm:request_time_per_output_token_seconds_bucket": {
+      "source": "vllm-bench",
+      "status": "verify"
+    },
+    "bench_vllm:spec_decode_num_accepted_tokens_total": {
+      "source": "vllm-bench",
+      "status": "verify"
+    },
+    "bench_vllm:spec_decode_num_draft_tokens_total": {
+      "source": "vllm-bench",
+      "status": "verify"
+    },
+    "bench_vllm:time_to_first_token_seconds_bucket": {
+      "source": "vllm-bench",
+      "status": "verify"
+    },
+    "bench_vllm:e2e_request_latency_seconds_bucket": {
+      "source": "vllm-bench",
+      "status": "verify"
+    }
+  },
+  "unsupported": {
+    "vllm:gpu_cache_usage_perc": "현재 vLLM 에 없음 → vllm:kv_cache_usage_perc",
+    "vllm:cpu_cache_usage_perc": "현재 vLLM 에 없음",
+    "vllm:num_requests_swapped": "현재 vLLM 에 없음",
+    "vllm:time_per_output_token_seconds_bucket": "현재 이름은 vllm:request_time_per_output_token_seconds",
+    "DCGM_FI_PROF_PIPE_TENSOR_ACTIVE": "profiling 지표. 현재 확인된 목록에 없음",
+    "DCGM_FI_DEV_XID_ERRORS": "현재 확인된 목록에 없음(정상 0 으로 그리지 않는다)",
+    "process_cpu_seconds_total": "mafest 앱은 process_* 를 노출하지 않음 → cAdvisor 사용",
+    "mafest_answer_outcome (공개 /v1/search)": "/v1/search 의 outcome·generated_by 지표는 없음"
+  }
+}

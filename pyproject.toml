@@ -1,0 +1,27 @@
+[project]
+name = "mafest-monitoring"
+version = "0.1.0"
+description = "MAFEST 운영·측정 대시보드와 알림 규칙의 정본"
+requires-python = ">=3.12,<3.13"
+dependencies = []
+
+[dependency-groups]
+dev = [
+  "pytest>=8.3,<9",
+  "pyyaml>=6,<7",
+  "ruff>=0.9,<1",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]
+
+[tool.ruff.lint.per-file-ignores]
+# 대시보드 패널 제목·설명(한국어 문장)이 한 줄 문자열이라 줄 길이 제한을 적용하지 않는다.
+"scripts/build_dashboards.py" = ["E501"]
